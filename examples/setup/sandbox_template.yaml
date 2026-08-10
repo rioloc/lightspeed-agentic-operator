@@ -1,0 +1,56 @@
+apiVersion: extensions.agents.x-k8s.io/v1alpha1
+kind: SandboxTemplate
+metadata:
+  name: lightspeed-agent
+  namespace: openshift-lightspeed
+spec:
+  networkPolicyManagement: Unmanaged
+  podTemplate:
+    spec:
+      serviceAccountName: lightspeed-agent
+      automountServiceAccountToken: true
+      containers:
+      - name: agent
+        image: quay.io/rh-ee-criolo/lightspeed-agentic-sandbox:latest
+        imagePullPolicy: Always
+        ports:
+          - containerPort: 8080
+            protocol: TCP
+        env:
+          - name: LIGHTSPEED_SKILLS_DIR
+            value: /app/skills
+        volumeMounts:
+          - name: skills
+            mountPath: /app/skills
+          - name: home
+            mountPath: /home/agent
+          - name: tmp
+            mountPath: /tmp
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: "4"
+            memory: 4Gi
+      volumes:
+      - name: skills
+        image:
+          reference: placeholder:latest
+          pullPolicy: Always
+      - name: home
+        emptyDir: {}
+      - name: tmp
+        emptyDir: {}

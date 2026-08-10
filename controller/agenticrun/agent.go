@@ -2,6 +2,7 @@ package agenticrun
 
 import (
 	"context"
+	"time"
 
 	agenticv1alpha1 "github.com/openshift/lightspeed-agentic-operator/api/v1alpha1"
 )
@@ -29,6 +30,7 @@ type ExecutionOutput struct {
 	Summary      string
 	ActionsTaken []agenticv1alpha1.ExecutionAction
 	Verification agenticv1alpha1.ExecutionVerification
+	CompletedAt  *time.Time
 }
 
 // VerificationOutput holds the verification agent's output.

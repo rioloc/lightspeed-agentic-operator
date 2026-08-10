@@ -457,6 +457,10 @@ func (r *AgenticRunReconciler) handleVerification(
 				ActionsTaken: execCR.Status.ActionsTaken,
 				Verification: execCR.Status.Verification,
 			}
+			if c := meta.FindStatusCondition(execCR.Status.Conditions, agenticv1alpha1.ResultConditionCompleted); c != nil {
+				t := c.LastTransitionTime.Time
+				execOutput.CompletedAt = &t
+			}
 		}
 	}
 

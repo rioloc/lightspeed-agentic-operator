@@ -340,13 +340,19 @@ func buildExecutionQuery(option *agenticv1alpha1.RemediationOption) string {
 }
 
 type verificationQuery struct {
-	OptionJSON    string
-	ExecutionJSON string
+	OptionJSON           string
+	ExecutionJSON        string
+	ExecutionCompletedAt string
 }
 
 func buildVerificationQuery(option *agenticv1alpha1.RemediationOption, exec *ExecutionOutput) string {
+	var completedAt string
+	if exec != nil && exec.CompletedAt != nil {
+		completedAt = exec.CompletedAt.UTC().Format(time.RFC3339)
+	}
 	return renderTemplate("verification_query.tmpl", verificationQuery{
-		OptionJSON:    prettyJSON(option),
-		ExecutionJSON: prettyJSON(executionOutputToAgentResult(exec)),
+		OptionJSON:           prettyJSON(option),
+		ExecutionJSON:        prettyJSON(executionOutputToAgentResult(exec)),
+		ExecutionCompletedAt: completedAt,
 	})
 }
